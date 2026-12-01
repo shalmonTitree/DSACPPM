@@ -1,0 +1,224 @@
+Design a Tic-Tac-Toe game played between two players on an n × n board.
+
+Implement the following functions:
+- TicTacToe(int n) — Initializes the board.
+- move(int row, int col, int player) — Places the player's mark at the given position.
+
+A player wins when they occupy an entire row, column, main diagonal or anti-diagonal.
+
+Approach	TC per move	SC
+Brute force – Check entire board	O(n²)	O(n²)
+Better – Check affected row, column and diagonals	O(n)	O(n²)
+Optimal – Maintain counters	O(1)	O(n)
+
+//brutforce
+Time Complexity: O(n²) per move.
+Space Complexity: O(n²).
+
+#include <bits/stdc++.h>
+using namespace std;
+
+class TicTacToe {
+private:
+    vector<vector<int>> board;
+    int n;
+
+public:
+    TicTacToe(int n) {
+        this->n = n;
+        board.resize(n, vector<int>(n, 0));
+    }
+
+    int move(int row, int col, int player) {
+        board[row][col] = player;
+
+        // Check all rows
+        for (int i = 0; i < n; i++) {
+            int cnt = 0;
+
+            for (int j = 0; j < n; j++) {
+                if (board[i][j] == player)
+                    cnt++;
+            }
+
+            if (cnt == n)
+                return player;
+        }
+
+        // Check all columns
+        for (int j = 0; j < n; j++) {
+            int cnt = 0;
+
+            for (int i = 0; i < n; i++) {
+                if (board[i][j] == player)
+                    cnt++;
+            }
+
+            if (cnt == n)
+                return player;
+        }
+
+        // Check both diagonals
+        int diag = 0, antiDiag = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (board[i][i] == player)
+                diag++;
+
+            if (board[i][n - i - 1] == player)
+                antiDiag++;
+        }
+
+        if (diag == n || antiDiag == n)
+            return player;
+
+        return 0;
+    }
+};
+
+int main() {
+    TicTacToe obj(3);
+
+    cout << obj.move(0, 0, 1) << endl;
+    cout << obj.move(0, 2, 2) << endl;
+    cout << obj.move(2, 2, 1) << endl;
+    cout << obj.move(1, 1, 2) << endl;
+    cout << obj.move(2, 0, 1) << endl;
+    cout << obj.move(1, 0, 2) << endl;
+    cout << obj.move(2, 1, 1) << endl;
+
+    return 0;
+}
+
+//better 
+Time Complexity: O(n) per move.
+Space Complexity: O(n²).
+
+#include <bits/stdc++.h>
+using namespace std;
+
+class TicTacToe {
+private:
+    vector<vector<int>> board;
+    int n;
+
+public:
+    TicTacToe(int n) {
+        this->n = n;
+        board.resize(n, vector<int>(n, 0));
+    }
+
+    int move(int row, int col, int player) {
+        board[row][col] = player;
+
+        int rowCnt = 0, colCnt = 0;
+        int diag = 0, antiDiag = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            // Check current row
+            if (board[row][i] == player)
+                rowCnt++;
+
+            // Check current column
+            if (board[i][col] == player)
+                colCnt++;
+
+            // Check main diagonal
+            if (row == col &&
+                board[i][i] == player)
+                diag++;
+
+            // Check anti-diagonal
+            if (row + col == n - 1 &&
+                board[i][n - i - 1] == player)
+                antiDiag++;
+        }
+
+        if (rowCnt == n || colCnt == n ||
+            diag == n || antiDiag == n)
+            return player;
+
+        return 0;
+    }
+};
+
+int main() {
+    TicTacToe obj(3);
+
+    cout << obj.move(0, 0, 1) << endl;
+    cout << obj.move(0, 2, 2) << endl;
+    cout << obj.move(2, 2, 1) << endl;
+    cout << obj.move(1, 1, 2) << endl;
+    cout << obj.move(2, 0, 1) << endl;
+    cout << obj.move(1, 0, 2) << endl;
+    cout << obj.move(2, 1, 1) << endl;
+
+    return 0;
+}
+
+//optimal
+Time Complexity: O(1) per move.
+Space Complexity: O(n).
+
+#include <bits/stdc++.h>
+using namespace std;
+
+class TicTacToe {
+private:
+    vector<int> rows, cols;
+    int diag, antiDiag;
+    int n;
+
+public:
+    TicTacToe(int n) {
+        this->n = n;
+
+        rows.resize(n, 0);
+        cols.resize(n, 0);
+
+        diag = 0;
+        antiDiag = 0;
+    }
+
+    int move(int row, int col, int player) {
+
+        int val = (player == 1) ? 1 : -1;
+
+        rows[row] += val;
+        cols[col] += val;
+
+        // Main diagonal
+        if (row == col)
+            diag += val;
+
+        // Anti-diagonal
+        if (row + col == n - 1)
+            antiDiag += val;
+
+        // Check winner
+        if (abs(rows[row]) == n ||
+            abs(cols[col]) == n ||
+            abs(diag) == n ||
+            abs(antiDiag) == n)
+        {
+            return player;
+        }
+
+        return 0;
+    }
+};
+
+int main() {
+    TicTacToe obj(3);
+
+    cout << obj.move(0, 0, 1) << endl;
+    cout << obj.move(0, 2, 2) << endl;
+    cout << obj.move(2, 2, 1) << endl;
+    cout << obj.move(1, 1, 2) << endl;
+    cout << obj.move(2, 0, 1) << endl;
+    cout << obj.move(1, 0, 2) << endl;
+    cout << obj.move(2, 1, 1) << endl;
+
+    return 0;
+}
