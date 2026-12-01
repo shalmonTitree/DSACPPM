@@ -1,0 +1,76 @@
+//brutefore
+Time Complexity: O(m × M)
+Where:
+- m = quantities.size() — number of product types.
+- M = max(quantities) — maximum quantity.
+
+class Solution {
+public:
+    int check(int x,int n,vector<int>& quantities)
+    {
+        long long store = 0;
+        for(auto it :quantities)
+        {
+            store += (it + x - 1)/x;
+            if(store > n)
+            {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    int minimizedMaximum(int n, vector<int>& quantities) {
+        int maxi = *max_element(quantities.begin(),quantities.end());
+
+        for(int i = 1; i <= maxi; i++)
+        {
+            if(check(i,n,quantities))
+            {
+                return i;
+            }
+        }
+        return maxi;
+    }
+};
+
+//optmimal binary search
+Time Complexity: O(m log M)
+Space Complexity: O(1)
+
+class Solution {
+public:
+    int check(int x,int n,vector<int>& quantities)
+    {
+        long long store = 0;
+        for(auto it :quantities)
+        {
+            store += (it + x - 1)/x;
+            if(store > n)
+            {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    int minimizedMaximum(int n, vector<int>& quantities) {
+        int low = 1;
+        int high = *max_element(quantities.begin(),quantities.end());
+        int ans = high;
+        while(low <= high)
+        {
+            int mid = low + (high - low)/2;
+
+            if(check(mid,n,quantities))
+            {
+                 ans = mid;
+                 high = mid - 1;
+                
+            }
+            else
+            {
+                low = mid + 1;
+            }
+        }
+        return ans;
+    }
+};
