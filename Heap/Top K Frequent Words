@@ -1,0 +1,144 @@
+//Bruteforce
+Time Complexity: O(n²)
+Space Complexity: O(n)
+
+class Solution {
+public:
+    static bool cmp(const pair<string, int>& a,
+                    const pair<string, int>& b) {
+
+        if (a.second == b.second)
+            return a.first < b.first;
+
+        return a.second > b.second;
+    }
+
+    vector<string> topKFrequent(vector<string>& words, int k) {
+        int n = words.size();
+        unordered_set<string> visited;
+        vector<pair<string, int>> v;
+
+        for (int i = 0; i < n; i++) {
+            if (visited.count(words[i]))
+                continue;
+
+            int cnt = 0;
+
+            for (int j = 0; j < n; j++) {
+                if (words[i] == words[j])
+                    cnt++;
+            }
+
+            v.push_back({words[i], cnt});
+            visited.insert(words[i]);
+        }
+
+        sort(v.begin(), v.end(), cmp);
+
+        vector<string> ans;
+
+        for (int i = 0; i < k; i++) {
+            ans.push_back(v[i].first);
+        }
+
+        return ans;
+    }
+};
+
+//better
+Complexity
+- Frequency counting: O(N) average.
+- Heap construction using heapify: O(M).
+- Removing K elements: O(K log M).
+Time Complexity: O(N + K log M)
+Space Complexity: O(M)
+
+class Solution {
+public:
+    static bool cmp(const pair<string, int>& a,
+                    const pair<string, int>& b) {
+
+        if (a.second == b.second)
+            return a.first > b.first;
+
+        return a.second < b.second;
+    }
+
+    vector<string> topKFrequent(vector<string>& words, int k) {
+        unordered_map<string, int> mp;
+
+        for (int i = 0; i < words.size(); i++) {
+            mp[words[i]]++;
+        }
+
+        priority_queue<pair<string, int>,
+                       vector<pair<string, int>>,
+                       decltype(&cmp)> pq(cmp);
+
+        for (auto it : mp) {
+            pq.push({it.first, it.second});
+        }
+
+        vector<string> ans;
+
+        while (k--) {
+            ans.push_back(pq.top().first);
+            pq.pop();
+        }
+
+        return ans;
+    }
+};
+
+//optimal
+Operation	Complexity
+Frequency counting	O(N) average
+Heap insertion and removal	O(M log(K+1))
+Extracting K elements	O(K log(K+1))
+Reversing answer	O(K)
+
+Time Complexity: O(N + M log(K+1))
+
+Commonly written as O(N log K) for K ≥ 2.
+
+Space Complexity: O(M + K), which simplifies to O(M).
+
+class Solution {
+public:
+    using P = pair<string, int>;
+
+    static bool cmp(const P& a, const P& b) {
+        if (a.second == b.second)
+            return a.first < b.first;
+
+        return a.second > b.second;
+    }
+
+    vector<string> topKFrequent(vector<string>& words, int k) {
+        unordered_map<string, int> mp;
+
+        for (int i = 0; i < words.size(); i++) {
+            mp[words[i]]++;
+        }
+
+        priority_queue<P, vector<P>, decltype(&cmp)> pq(cmp);
+
+        for (auto it : mp) {
+            pq.push({it.first, it.second});
+
+            if (pq.size() > k)
+                pq.pop();
+        }
+
+        vector<string> ans;
+
+        while (!pq.empty()) {
+            ans.push_back(pq.top().first);
+            pq.pop();
+        }
+
+        reverse(ans.begin(), ans.end());
+
+        return ans;
+    }
+};
