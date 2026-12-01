@@ -1,0 +1,99 @@
+//Brute force – Using an extra matrix
+Rotate the matrix by 90 degrees clockwise using a temporary matrix and compare it with the target after each rotation.
+The formula for 90° clockwise rotation is: temp[j][n - 1 - i] = mat[i][j]; 
+Complexity Analysis
+
+- Comparing matrices: O(n²)
+- Rotating matrix: O(n²)
+- Number of rotations: O(4)
+- Temporary matrix: O(n²)
+
+Time Complexity: O(4 × (n² + n²)) = O(n²)
+
+Space Complexity: O(n²) (due to the temporary matrix used for rotation).
+
+class Solution {
+public:
+    void rotate(vector<vector<int>>& mat) {
+        int n = mat.size();
+
+        vector<vector<int>> temp(n, vector<int>(n));
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                temp[j][n - 1 - i] = mat[i][j];
+            }
+        }
+
+        mat = temp;
+    }
+
+    bool findRotation(vector<vector<int>>& mat,
+                      vector<vector<int>>& target) {
+
+        for (int k = 0; k < 4; k++) {
+
+            if (mat == target)
+                return true;
+
+            rotate(mat);
+        }
+
+        return false;
+    }
+};
+
+//Better approach – In-place matrix rotation
+Intuition
+We can rotate a matrix by 90 degrees clockwise without using an extra matrix.
+
+There are two steps:
+1. Transpose the matrix.
+2. Reverse every row.
+
+Complexity Analysis
+
+- Transpose: O(n²)
+- Reverse all rows: O(n²)
+- Matrix comparison: O(n²)
+- Number of rotations: O(4)
+
+Time Complexity: O(4 × (n² + n² + n²)) = O(n²)
+
+Space Complexity: O(1) (since the matrix is rotated in-place without using any extra matrix).
+
+
+class Solution {
+public:
+    void rotate(vector<vector<int>>& mat) {
+        int n = mat.size();
+
+        // Step 1: Transpose
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                swap(mat[i][j], mat[j][i]);
+            }
+        }
+
+        // Step 2: Reverse every row
+        for (int i = 0; i < n; i++) {
+            reverse(mat[i].begin(), mat[i].end());
+        }
+    }
+
+    bool findRotation(vector<vector<int>>& mat,
+                      vector<vector<int>>& target) {
+
+        for (int k = 0; k < 4; k++) {
+
+            if (mat == target)
+                return true;
+
+            rotate(mat);
+        }
+
+        return false;
+    }
+};
+
+
