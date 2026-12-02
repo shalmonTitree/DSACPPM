@@ -1,0 +1,203 @@
+//Brute force — Vector
+Complexity
+Operation	Time complexity
+Constructor	O(N)
+add	O(1) amortized
+edit	O(N)
+rmv	O(N)
+execTop	O(N)
+Space complexity	O(N)
+
+Expected result: TLE.
+
+The main problem is that we perform linear searching for almost every operation.
+
+class TaskManager {
+public:
+    vector<vector<int>> v;
+
+    TaskManager(vector<vector<int>>& tasks) {
+        v = tasks;
+    }
+
+    void add(int userId, int taskId, int priority) {
+        v.push_back({userId, taskId, priority});
+    }
+
+    void edit(int taskId, int newPriority) {
+        for (auto &task : v) {
+            if (task[1] == taskId) {
+                task[2] = newPriority;
+                return;
+            }
+        }
+    }
+
+    void rmv(int taskId) {
+        for (int i = 0; i < v.size(); i++) {
+            if (v[i][1] == taskId) {
+                v.erase(v.begin() + i);
+                return;
+            }
+        }
+    }
+
+    int execTop() {
+        if (v.empty()) return -1;
+
+        int idx = 0;
+
+        for (int i = 1; i < v.size(); i++) {
+            if (v[i][2] > v[idx][2] ||
+               (v[i][2] == v[idx][2] &&
+                v[i][1] > v[idx][1])) {
+                idx = i;
+            }
+        }
+
+        int userId = v[idx][0];
+
+        v.erase(v.begin() + idx);
+
+        return userId;
+    }
+};
+
+
+//Better — Hash Map
+Complexity
+Operation	Time complexity (average)
+Constructor	O(N)
+add	O(1)
+edit	O(1)
+rmv	O(1)
+execTop	O(N)
+Space complexity	O(N)
+
+Expected result: TLE in the worst case.
+
+We have optimized three operations, but finding the maximum-priority task remains expensive.
+
+class TaskManager {
+public:
+    unordered_map<int, pair<int, int>> mp;
+
+    TaskManager(vector<vector<int>>& tasks) {
+        for (auto &t : tasks) {
+            mp[t[1]] = {t[0], t[2]};
+        }
+    }
+
+    void add(int userId, int taskId, int priority) {
+        mp[taskId] = {userId, priority};
+    }
+
+    void edit(int taskId, int newPriority) {
+        mp[taskId].second = newPriority;
+    }
+
+    void rmv(int taskId) {
+        mp.erase(taskId);
+    }
+
+    int execTop() {
+        if (mp.empty()) return -1;
+
+        int maxPriority = -1;
+        int bestTaskId = -1;
+
+        for (auto &[taskId, info] : mp) {
+            int priority = info.second;
+
+            if (priority > maxPriority ||
+               (priority == maxPriority &&
+                taskId > bestTaskId)) {
+
+                maxPriority = priority;
+                bestTaskId = taskId;
+            }
+        }
+
+        int userId = mp[bestTaskId].first;
+
+        mp.erase(bestTaskId);
+
+        return userId;
+    }
+};
+
+
+//Priority Queue + Hash Map (Lazy Deletion)
+priority_queue<pair<int, int>> pq;
+// {priority, taskId}
+
+unordered_map<int, pair<int, int>> mp;
+// taskId -> {userId, priority}
+
+Time and space complexity
+Operation	Time complexity
+Constructor	O(N log N)
+add()	O(log H)
+edit()	O(log H)
+rmv()	O(1) average
+execTop()	O(log H) amortized
+execTop() worst case	O(H log H)
+Space complexity	O(N + Q)
+
+class TaskManager {
+public:
+    priority_queue<pair<int, int>> pq;
+    unordered_map<int, pair<int, int>> mp;
+
+    TaskManager(vector<vector<int>>& tasks) {
+        for (auto &t : tasks) {
+            int userId = t[0];
+            int taskId = t[1];
+            int priority = t[2];
+
+            mp[taskId] = {userId, priority};
+            pq.push({priority, taskId});
+        }
+    }
+
+    void add(int userId, int taskId, int priority) {
+        mp[taskId] = {userId, priority};
+        pq.push({priority, taskId});
+    }
+
+    void edit(int taskId, int newPriority) {
+        mp[taskId].second = newPriority;
+        pq.push({newPriority, taskId});
+    }
+
+    void rmv(int taskId) {
+        mp.erase(taskId);
+    }
+
+    int execTop() {
+        while (!pq.empty()) {
+            int priority = pq.top().first;
+            int taskId = pq.top().second;
+
+            pq.pop();
+
+            // Check if the task has been removed
+            if (mp.find(taskId) == mp.end()) {
+                continue;
+            }
+
+            // Check if the priority has changed
+            if (mp[taskId].second != priority) {
+                continue;
+            }
+
+            int userId = mp[taskId].first;
+
+            mp.erase(taskId);
+
+            return userId;
+        }
+
+        return -1;
+    }
+};
