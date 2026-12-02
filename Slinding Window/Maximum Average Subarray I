@@ -1,86 +1,65 @@
-Brute Force — O(n × k)
-```cpp
+//bruteforce
 class Solution {
 public:
     double findMaxAverage(vector<int>& nums, int k) {
-
         int n = nums.size();
-
-        double ans = -1e9;
-
-        for (int i = 0; i <= n - k; i++) {
-
-            int sum = 0;
-
-            for (int j = i; j < i + k; j++) {
+        double ans = INT_MIN;
+        for(int i = 0; i < n; i++)
+        {
+            double sum = 0;
+            for(int j = i; j < n; j++)
+            {
                 sum += nums[j];
+
+                if(j - i + 1 == k)
+                {
+                    if((sum/k) >= ans)
+                    {
+                        ans = (double)sum/k;
+                    }
+                }
             }
-
-            double avg = (double)sum / k;
-
-            ans = max(ans, avg);
         }
-
         return ans;
     }
 };
-```
 
 
-Better — Prefix Sum O(n)
-```cpp
-class Solution {
-public:
-    double findMaxAverage(vector<int>& nums, int k) {
-
-        int n = nums.size();
-
-        vector<int> prefix(n + 1, 0);
-
-        for (int i = 0; i < n; i++) {
-            prefix[i + 1] = prefix[i] + nums[i];
-        }
-
-        int maxSum = INT_MIN;
-
-        for (int i = 0; i <= n - k; i++) {
-
-            int sum = prefix[i + k] - prefix[i];
-
-            maxSum = max(maxSum, sum);
-        }
-
-        return (double)maxSum / k;
-    }
-};
-```
 //optimal
-```cpp
+
+Time Complexity: O(n), because both head and tail pointers traverse the array at most once. Each element is added to and removed from the window exactly once. Therefore, the total complexity is O(n + n) = O(n).
+
+Space Complexity: O(1), because only a constant number of variables are used, and no additional data structures are required.
+
+
 class Solution {
 public:
     double findMaxAverage(vector<int>& nums, int k) {
-
         int n = nums.size();
+        double ans = INT_MIN;
+        int head = -1;
+        int tail = 0;
+        double sum = 0;
+        while (tail < n) {
+            while (head + 1 < n && (head - tail) + 1 < k) {
+                head++;
+                sum += nums[head];
+            }
 
-        int sum = 0;
+            if (head - tail + 1 == k) {
+                if (double(sum / k) > ans) {
+                    ans = (double)(sum / k);
+                }
+            }
 
-        // First window
-        for (int i = 0; i < k; i++) {
-            sum += nums[i];
+            if (tail <= head) {
+                sum -= nums[tail];
+                tail++;
+            } else {
+                tail++;
+                head = tail - 1;
+            }
         }
-
-        int maxSum = sum;
-
-        // Slide the window
-        for (int i = k; i < n; i++) {
-
-            sum += nums[i];
-            sum -= nums[i - k];
-
-            maxSum = max(maxSum, sum);
-        }
-
-        return (double)maxSum / k;
+        return ans;
     }
 };
-```
