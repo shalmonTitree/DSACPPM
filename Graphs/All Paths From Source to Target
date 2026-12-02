@@ -1,0 +1,66 @@
+Time Complexity: O(V * 2^V)
+- Creating the adjacency list takes O(V + E).
+- In a DAG, there can be a maximum of 2^(V-2) paths from source to destination.
+- Each path can contain at most V vertices.
+- Copying each path into the answer vector takes O(V).
+Therefore, TC = O(V + E + V * 2^V) = O(V * 2^V).
+
+Space Complexity: O(V * 2^V)
+- Adjacency list: O(V + E)
+- Visited array: O(V)
+- Path vector: O(V)
+- Recursion stack: O(V)
+- Answer vector: O(V * 2^V), since there can be exponentially many paths, each containing at most V vertices.
+Therefore, SC = O(V * 2^V).
+
+Auxiliary Space Complexity: O(V + E)
+
+If we exclude the answer vector, the remaining space is O(V + E).
+
+Here, V represents the number of vertices and E represents the number of edges.
+
+
+class Solution {
+public:
+    void dfs(int node,int end,vector<vector<int>>&adj,vector<vector<int>>&ans,vector<int>&path, vector<int>&vis)
+    {
+        path.push_back(node);
+        vis[node] = true;
+
+        if(node == end)
+        {
+            ans.push_back(path);
+            vis[node] = false;
+            path.pop_back();
+            return;s
+        }
+
+        for(auto it : adj[node])
+        {
+            if(!vis[it])
+            {
+                dfs(it,end,adj,ans,path,vis);
+            }
+        }
+        vis[node] = false;
+        path.pop_back();
+
+    }
+    vector<vector<int>> allPathsSourceTarget(vector<vector<int>>& graph) {
+        int n = graph.size();
+        vector<vector<int>>adj(n);
+        vector<vector<int>>ans;
+        vector<int>path;
+        vector<int>vis(n);
+        for(int i = 0; i < n; i++)
+        {
+            for(auto it : graph[i])
+            {
+                adj[i].push_back(it);
+            }
+        }
+        dfs(0,n-1,adj,ans,path,vis);
+        return ans;
+
+    }
+};
