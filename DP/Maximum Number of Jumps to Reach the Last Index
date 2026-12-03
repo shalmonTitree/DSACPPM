@@ -1,0 +1,133 @@
+//rec
+Time Complexity: O(2ⁿ)
+In the worst case, every index can jump to all subsequent indices. Recursion explores all possible valid paths, and the same states are computed multiple times.
+Space Complexity: O(n)
+
+The maximum recursion stack depth is n, when you jump one index at a time.
+class Solution {
+public:
+    int solve(int idx, vector<int>& nums, int mini, int maxi) {
+        if (idx == nums.size() - 1) {
+            return 0;
+        }
+
+        int take = INT_MIN;
+
+        for (int j = idx + 1; j < nums.size(); j++) 
+        {
+            if (nums[j] - nums[idx] >= mini && nums[j] - nums[idx] <= maxi) 
+            {
+                int res = solve(j, nums, mini, maxi);
+                if(res != INT_MIN)
+                {
+                    take = max(take,1 + res);
+                }
+            }
+        }
+
+        return take;
+    }
+    int maximumJumps(vector<int>& nums, int target) {
+        int mini = -target;
+        int maxi = target;
+        int ans = solve(0, nums, mini, maxi);
+        if(ans == INT_MIN)
+        {
+            return -1;
+        }
+        return ans;
+    }
+};
+
+
+//memo
+Time Complexity: O(n²)
+- There are n unique states (idx).
+- Each state is computed only once.
+- For each state, the for loop explores at most n subsequent indices.
+Therefore,
+TC = O(n * n) = O(n^2)
+
+Space Complexity: O(n)
+- DP array: O(n)
+- Recursion stack: O(n)
+Therefore,
+SC = O(n) + O(n) = O(n)
+
+class Solution {
+public:
+    int solve(int idx, vector<int>& nums, int mini, int maxi,vector<int>&dp) {
+        if (idx == nums.size() - 1) {
+            return 0;
+        }
+
+        if(dp[idx] != -1)
+        {
+            return dp[idx];
+        }
+        int take = INT_MIN;
+
+        for (int j = idx + 1; j < nums.size(); j++) 
+        {
+            if (nums[j] - nums[idx] >= mini && nums[j] - nums[idx] <= maxi) 
+            {
+                int res = solve(j, nums, mini, maxi,dp);
+                if(res != INT_MIN)
+                {
+                    take = max(take,1 + res);
+                    
+                }
+            }
+        }
+
+        return dp[idx] = take;
+    }
+    int maximumJumps(vector<int>& nums, int target) {
+        int mini = -target;
+        int maxi = target;
+        int n = nums.size();
+        vector<int>dp(n+1,-1);
+
+        int ans = solve(0, nums, mini, maxi,dp);
+        if(ans == INT_MIN)
+        {
+            return -1;
+        }
+        return ans;
+    }
+};
+
+//tabu
+Tabulation	O(n²)	O(n)
+
+class Solution {
+public:
+    
+    int maximumJumps(vector<int>& nums, int target) {
+        int mini = -target;
+        int maxi = target;
+        int n = nums.size();
+
+        vector<int> dp(n + 1, INT_MIN);
+        dp[n - 1] = 0;
+        for (int idx = n - 2; idx >= 0; idx--) {
+            for (int j = idx + 1; j <= n - 1; j++) {
+
+                if (nums[j] - nums[idx] >= mini &&
+                    nums[j] - nums[idx] <= maxi) {
+
+                    int res = dp[j];
+                    if (res != INT_MIN) {
+                        dp[idx] = max(dp[idx], 1 + res);
+                    }
+                }
+            }
+        }
+
+        if(dp[0] == INT_MIN)
+        {
+            return -1;
+        }
+       return dp[0];
+    }
+};
