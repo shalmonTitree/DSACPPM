@@ -1,0 +1,108 @@
+//Brute Force
+TC: O(N²)
+SC: O(1)
+
+class Solution {
+public:
+    int singleNumber(vector<int>& nums) {
+        int n = nums.size();
+
+        for (int i = 0; i < n; i++) {
+            int cnt = 0;
+
+            for (int j = 0; j < n; j++) {
+                if (nums[i] == nums[j])
+                    cnt++;
+            }
+
+            if (cnt == 1)
+                return nums[i];
+        }
+
+        return -1;
+    }
+};
+
+//Better Approach – Hashing
+TC: O(N) on average
+SC: O(N)
+
+class Solution {
+public:
+    int singleNumber(vector<int>& nums) {
+        unordered_map<int, int> mp;
+
+        for (int x : nums)
+            mp[x]++;
+
+        for (auto it : mp) {
+            if (it.second == 1)
+                return it.first;
+        }
+
+        return -1;
+    }
+};
+
+//Better Approach – Sorting
+TC: O(N log N)
+SC: O(log N)
+
+class Solution {
+public:
+    int singleNumber(vector<int>& nums) {
+        sort(nums.begin(), nums.end());
+
+        int n = nums.size();
+
+        for (int i = 0; i < n - 1; i += 3) {
+            if (nums[i] != nums[i + 1])
+                return nums[i];
+        }
+
+        return nums[n - 1];
+    }
+};
+
+//Optimal Approach – Bit Manipulation (Counting Bits)
+TC: O(32 * N) = O(N)
+SC: O(1)
+
+class Solution {
+public:
+    int singleNumber(vector<int>& nums) {
+        int ans = 0;
+
+        for (int i = 0; i < 32; i++) {
+            int cnt = 0;
+
+            for (int x : nums) {
+                if ((x >> i) & 1)
+                    cnt++;
+            }
+
+            if (cnt % 3)
+                ans |= (1U << i);
+        }
+
+        return ans;
+    }
+};
+
+//Most Optimal Approach – Bit Manipulation (Ones and Twos)
+TC: O(N)
+SC: O(1)
+
+class Solution {
+public:
+    int singleNumber(vector<int>& nums) {
+        int ones = 0, twos = 0;
+
+        for (int x : nums) {
+            ones = (ones ^ x) & ~twos;
+            twos = (twos ^ x) & ~ones;
+        }
+
+        return ones;
+    }
+};
