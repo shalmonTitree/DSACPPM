@@ -1,0 +1,96 @@
+//bruteforce
+
+Time Complexity: O(n²)
+
+The outer loop runs n times, and for each iteration, the inner loop runs at most (n - i) times.
+
+In the worst case, when the product of every subarray is less than k, the break statement is never executed.
+
+Total iterations = n + (n - 1) + (n - 2) + ... + 1
+
+TC = O(n * (n + 1) / 2) = O(n²)
+
+Space Complexity: O(1)
+
+We use only a constant number of variables: n, cnt, i, j, and prod.
+
+No additional arrays or data structures are used. Therefore, the auxiliary space complexity is O(1).
+
+class Solution {
+public:
+    int numSubarrayProductLessThanK(vector<int>& nums, int k) {
+        int n = nums.size();
+        int cnt = 0;
+        for(int i = 0; i < n; i++)
+        {
+            int prod = 1;
+            for(int j = i; j < n; j++)
+            {
+                prod *= nums[j];
+                if(prod < k)
+                {
+                    cnt++;
+                }
+                else{
+                    break;
+                }
+            }
+        }
+        return cnt;
+    }
+};
+
+
+//optimal 
+Time Complexity: O(n)
+
+Although there are two nested while loops, both head and tail move only in the forward direction.
+- The head pointer traverses the array at most n times.
+- The tail pointer traverses the array exactly n times.
+- Multiplication, division, and counting take O(1) time.
+TC = O(n + n) = O(n)
+
+The nested loops do not result in O(n²) because the head pointer never moves backwards.
+
+Space Complexity: O(1)
+
+We use only a constant number of variables: n, cnt, head, tail, and prod.
+
+No additional arrays or data structures are used. Therefore, the auxiliary space complexity is O(1).
+
+class Solution {
+public:
+    int numSubarrayProductLessThanK(vector<int>& nums, int k) {
+        int n = nums.size();
+        int cnt = 0;
+        int head = -1;
+        int tail = 0;
+        int prod = 1;
+
+        while(tail < n)
+        {
+            while(head + 1 < n && (prod * nums[head+1]) < k)
+            {
+                head++;
+                prod *= nums[head];
+            }
+
+            cnt += head - tail + 1;
+
+
+            if(tail <= head)
+            {
+                prod /= nums[tail];
+                tail++;
+            }
+            else
+            {
+                
+                tail++;
+                head = tail - 1;
+            }
+        }
+        
+        return cnt;
+    }
+};
