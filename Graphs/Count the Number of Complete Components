@@ -1,0 +1,102 @@
+//DFS
+class Solution {
+public:
+    void dfs(int node, vector<vector<int>>& graph, vector<int>& vis,
+             int& cntNode, int& edg) {
+        vis[node] = 1;
+        cntNode++;
+        edg += graph[node].size();
+        for (auto it : graph[node]) {
+            if (!vis[it]) {
+
+                dfs(it, graph, vis, cntNode, edg);
+            }
+        }
+    }
+    int countCompleteComponents(int n, vector<vector<int>>& edges) {
+        vector<vector<int>> graph(n);
+        vector<int> vis(n, 0);
+        int cnt = 0;
+        for (auto& e : edges) {
+            int u = e[0];
+            int v = e[1];
+            graph[u].push_back(v);
+            graph[v].push_back(u);
+        }
+
+        for (int i = 0; i < n; i++) {
+
+            if (!vis[i]) {
+                int cntNode = 0;
+                int edg = 0;
+
+                
+
+                dfs(i, graph, vis, cntNode, edg);
+                edg /= 2;
+                int presentEdge = cntNode * (cntNode - 1) / 2;
+                if (edg == presentEdge) {
+                    cnt++;
+                }
+            }
+        }
+
+        return cnt;
+    }
+};
+
+//BFS
+class Solution {
+public:
+    void bfs(int node, vector<vector<int>>& graph, vector<int>& vis,
+             int& cntNode, int& edg) {
+        vis[node] = 1;
+        cntNode++;
+        edg += graph[node].size();
+        queue<int>q;
+        q.push(node);
+        while(!q.empty())
+        {
+            int ngh = q.front();
+            q.pop();
+
+            for(auto it : graph[ngh])
+            {
+                if(!vis[it])
+                {
+                    bfs(it,graph,vis,cntNode,edg);
+                }
+            }
+        }
+    }
+    int countCompleteComponents(int n, vector<vector<int>>& edges) {
+        vector<vector<int>> graph(n);
+        vector<int> vis(n, 0);
+        int cnt = 0;
+        for (auto& e : edges) {
+            int u = e[0];
+            int v = e[1];
+            graph[u].push_back(v);
+            graph[v].push_back(u);
+        }
+
+        for (int i = 0; i < n; i++) {
+
+            if (!vis[i]) {
+                int cntNode = 0;
+                int edg = 0;
+
+                
+
+                bfs(i, graph, vis, cntNode, edg);
+                edg /= 2;
+                int presentEdge = cntNode * (cntNode - 1) / 2;
+                if (edg == presentEdge) {
+                    cnt++;
+                }
+            }
+        }
+
+        return cnt;
+    }
+};
