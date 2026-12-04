@@ -1,0 +1,115 @@
+#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl "\n"   // optional, better to avoid redefining endl
+
+
+int n;
+int arr[100100];
+int segtree[400400];
+
+
+void build(int id,int l,int r)
+{
+    if(l == r)
+    {
+        segtree[id] = arr[l];
+        return;
+    }
+
+    int mid = (l + r)/2;
+
+    build(2*id,l,mid);
+    build(2*id+1,mid+1,r);
+    segtree[id] = segtree[2*id] + segtree[2*id+1];
+}
+
+//u : index at which repalce has to be done
+//v : new value that should be place 
+
+void update(int id,int l,int r,int u,int v)
+{
+    if(u < l || u > r)
+    {
+        return;
+    }
+
+    if(l == r)
+    {
+        arr[u] = v; //replaceing old value
+        segtree[id] = v; //replacing value in segment tree array
+        return;
+    }
+
+    int mid = (l + r)/2;
+
+    update(2*id,l,mid,u,v);
+    update(2*id+1,mid+1,r,u,v);
+    segtree[id] = segtree[2*id] + segtree[2*id+1];
+}
+int querySum(int id,int l,int r,int lq,int lr)
+{
+    if(lq > r || lr < l)
+    {
+        return 0;
+    }
+
+    if(lq <= l && lr >= r)
+    {
+        return segtree[id];
+    }
+
+    int mid = (l + r)/2;
+
+    return querySum(2*id,l,mid,lq,lr) + querySum(2*id + 1,mid + 1, r,lq,lr);
+}
+
+
+void solve() {
+    cin>>n;
+    for(int i = 0; i < n; i++)
+    {
+        cin>>arr[i];
+    }
+
+    build(1,0,n-1);
+
+    int q;
+    cin>>q;
+    while(q--)
+    {
+        char ch;
+        cin>>ch;
+        
+       
+        if(ch == '!')
+        {
+            int u,v;
+            cin>>u>>v;
+             //update arr[u] = v
+             update(1,0,n-1,u,v);
+        }
+        else 
+        {
+            int l,r;
+            cin>>l>>r;
+            //sum l to r
+            cout<<querySum(1,0,n-1,l,r)<<endl; 
+
+        }
+    }
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int t = 1;
+    // cin >> t;
+    while (t--) {
+        solve();
+    }
+
+    return 0;
+}
+
