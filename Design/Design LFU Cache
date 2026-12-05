@@ -1,0 +1,370 @@
+//Brute Force
+Operation	Complexity
+get()	O(1)
+put() — existing key	O(1)
+put() — cache not full	O(1)
+put() — cache full	O(N)
+Space complexity	O(N)
+
+class LFUCache {
+public:
+    struct Node {
+        int value;
+        int freq;
+        int time;
+    };
+
+    unordered_map<int, Node> mp;
+    int capacity;
+    int timer;
+
+    LFUCache(int capacity) {
+        this->capacity = capacity;
+        timer = 0;
+    }
+
+    int get(int key) {
+        if (mp.find(key) == mp.end())
+            return -1;
+
+        mp[key].freq++;
+        mp[key].time = ++timer;
+
+        return mp[key].value;
+    }
+
+    void put(int key, int value) {
+        if (capacity == 0)
+            return;
+
+        // Key already exists
+        if (mp.count(key)) {
+            mp[key].value = value;
+            mp[key].freq++;
+            mp[key].time = ++timer;
+            return;
+        }
+
+        // Cache is full
+        if (mp.size() == capacity) {
+            int minFreq = INT_MAX;
+            int minTime = INT_MAX;
+            int deleteKey = -1;
+
+            for (auto &it : mp) {
+                int k = it.first;
+                Node node = it.second;
+
+                if (node.freq < minFreq ||
+                   (node.freq == minFreq &&
+                    node.time < minTime)) {
+
+                    minFreq = node.freq;
+                    minTime = node.time;
+                    deleteKey = k;
+                }
+            }
+
+            mp.erase(deleteKey);
+        }
+
+        // Insert new key
+        mp[key] = {value, 1, ++timer};
+    }
+};
+
+
+//Better — Hash Map + Ordered Set
+Intuition
+Instead of traversing the entire hash map, maintain a sorted set that automatically arranges elements according to their frequency and timestamp.
+
+Operation	Complexity
+Hash map lookup	O(1)
+Set insertion	O(log N)
+Set deletion by value	O(log N)
+Finding minimum element	O(1)
+get()	O(log N)
+put()	O(log N)
+Space complexity	O(N)
+
+Advantage: No need to traverse the entire cache to find the eviction candidate.
+
+Drawback: It does not satisfy the O(1) requirement.
+
+
+
+class LFUCache {
+public:
+    struct Node {
+        int value;
+        int freq;
+        int time;
+    };
+
+    unordered_map<int, Node> mp;
+
+    // {frequency, timestamp, key}
+    set<tuple<int, int, int>> st;
+
+    int capacity;
+    int timer;
+
+    LFUCache(int capacity) {
+        this->capacity = capacity;
+        timer = 0;
+    }
+
+    void update(int key) {
+        Node &node = mp[key];
+
+        // Remove old entry
+        st.erase({node.freq, node.time, key});
+
+        node.freq++;
+        node.time = ++timer;
+
+        // Insert updated entry
+        st.insert({node.freq, node.time, key});
+    }
+
+    int get(int key) {
+        if (!mp.count(key))
+            return -1;
+
+        update(key);
+
+        return mp[key].value;
+    }
+
+    void put(int key, int value) {
+        if (capacity == 0)
+            return;
+
+        // Existing key
+        if (mp.count(key)) {
+            mp[key].value = value;
+            update(key);
+            return;
+        }
+
+        // Cache is full
+        if (mp.size() == capacity) {
+            auto [freq, time, k] = *st.begin();
+
+            st.erase(st.begin());
+            mp.erase(k);
+        }
+
+        // Insert new key
+        mp[key] = {value, 1, ++timer};
+
+        st.insert({1, timer, key});
+    }
+};
+
+
+//Ordered Map + Hash Map + Doubly Linked List
+Intuition
+Instead of storing every element in a sorted set, group keys according to their frequencies.
+
+Use three data structures:
+
+Time and space complexity
+Let F be the number of distinct frequencies currently in the cache.
+Operation	Complexity
+Hash map lookup	O(1)
+Ordered map lookup/insertion	O(log F)
+Linked list insertion	O(1)
+Linked list deletion using iterator	O(1)
+get()	O(log F)
+put()	O(log F)
+Space complexity	O(N)
+
+
+class LFUCache {
+public:
+    int capacity;
+
+    // key -> {value, frequency}
+    unordered_map<int, pair<int, int>> mp;
+
+    // frequency -> list of keys
+    map<int, list<int>> freqList;
+
+    // key -> iterator
+    unordered_map<int, list<int>::iterator> pos;
+
+    LFUCache(int capacity) {
+        this->capacity = capacity;
+    }
+
+    void update(int key) {
+        int freq = mp[key].second;
+
+        // Remove key from current frequency list
+        freqList[freq].erase(pos[key]);
+
+        if (freqList[freq].empty())
+            freqList.erase(freq);
+
+        // Increase frequency
+        mp[key].second++;
+
+        // Insert into new frequency list
+        freqList[freq + 1].push_front(key);
+
+        pos[key] = freqList[freq + 1].begin();
+    }
+
+    int get(int key) {
+        if (!mp.count(key))
+            return -1;
+
+        update(key);
+
+        return mp[key].first;
+    }
+
+    void put(int key, int value) {
+        if (capacity == 0)
+            return;
+
+        // Existing key
+        if (mp.count(key)) {
+            mp[key].first = value;
+            update(key);
+            return;
+        }
+
+        // Cache is full
+        if (mp.size() == capacity) {
+            auto it = freqList.begin();
+
+            int deleteKey = it->second.back();
+
+            it->second.pop_back();
+
+            if (it->second.empty())
+                freqList.erase(it);
+
+            mp.erase(deleteKey);
+            pos.erase(deleteKey);
+        }
+
+        // Insert new key with frequency 1
+        mp[key] = {value, 1};
+
+        freqList[1].push_front(key);
+
+        pos[key] = freqList[1].begin();
+    }
+};
+
+//Optimal — Hash Maps + Doubly Linked List
+
+Operation	Complexity
+Finding key	O(1)
+Removing key from old frequency list	O(1)
+Inserting into new frequency list	O(1)
+Finding minimum frequency	O(1)
+Evicting LFU/LRU key	O(1)
+get()	O(1)
+put()	O(1)
+Space complexity	O(N)
+
+All hash map operations are considered average-case O(1).
+
+
+class LFUCache {
+public:
+    struct Node {
+        int value;
+        int freq;
+        list<int>::iterator it;
+    };
+
+    // key -> Node
+    unordered_map<int, Node> mp;
+
+    // frequency -> list of keys
+    unordered_map<int, list<int>> freqList;
+
+    int capacity;
+    int minFreq;
+
+    LFUCache(int capacity) {
+        this->capacity = capacity;
+        minFreq = 0;
+    }
+
+    void update(int key) {
+        int freq = mp[key].freq;
+
+        // Remove from old frequency list
+        freqList[freq].erase(mp[key].it);
+
+        // If old frequency list becomes empty
+        if (freqList[freq].empty()) {
+            freqList.erase(freq);
+
+            if (minFreq == freq)
+                minFreq++;
+        }
+
+        // Increase frequency
+        mp[key].freq++;
+
+        int newFreq = mp[key].freq;
+
+        // Insert into new frequency list
+        freqList[newFreq].push_front(key);
+
+        // Update iterator
+        mp[key].it = freqList[newFreq].begin();
+    }
+
+    int get(int key) {
+        if (!mp.count(key))
+            return -1;
+
+        update(key);
+
+        return mp[key].value;
+    }
+
+    void put(int key, int value) {
+        if (capacity == 0)
+            return;
+
+        // Key already exists
+        if (mp.count(key)) {
+            mp[key].value = value;
+            update(key);
+            return;
+        }
+
+        // Cache is full
+        if (mp.size() == capacity) {
+            int deleteKey = freqList[minFreq].back();
+
+            freqList[minFreq].pop_back();
+
+            if (freqList[minFreq].empty())
+                freqList.erase(minFreq);
+
+            mp.erase(deleteKey);
+        }
+
+        // Insert new key with frequency 1
+        minFreq = 1;
+
+        freqList[1].push_front(key);
+
+        mp[key] = {
+            value,
+            1,
+            freqList[1].begin()
+        };
+    }
+};
+
