@@ -1,0 +1,252 @@
+//rec
+Time Complexity: O(2ⁿ)
+- Sorting: O(n log n)
+- Each recursive call has up to two choices: take and nottake.
+- Total recursive calls in the worst case: O(2ⁿ)
+- Computation per call: O(1)
+Total: O(n log n + 2ⁿ) = O(2ⁿ)
+
+Space Complexity: O(n)
+- Auxiliary recursion stack: O(n)
+- Auxiliary sorting stack: O(log n)
+- No additional DP table.
+Total: O(n + log n) = O(n)
+
+Approach: Pure Recursion (Take / Not Take).
+
+class Solution {
+public:
+    int solve(int idx,int prev, vector<vector<int>>& envelopes)
+    {
+        if(idx == envelopes.size())
+        {
+            return 0;
+        }
+
+        int nottake = solve(idx+1,prev,envelopes);
+
+        int take = 0;
+        if(prev == -1 || envelopes[prev][0] < envelopes[idx][0] && envelopes[prev][1] < envelopes[idx][1]) 
+        {
+            take =  1 + solve(idx+1,idx,envelopes);
+        }
+
+        return max(take,nottake);
+
+    }
+    int maxEnvelopes(vector<vector<int>>& envelopes) {
+        int n = envelopes.size();
+        sort(envelopes.begin(),envelopes.end());
+        return solve(0,-1,envelopes);
+    }
+};
+
+
+//memo
+
+Time Complexity: O(n²)
+
+Sorting: O(n log n)
+
+DP table initialization: O(n²)
+
+Total unique DP states (idx, prev): O(n²)
+
+Computation per state: O(1)
+
+Total: O(n log n + n² + n²) = O(n²)
+
+Space Complexity: O(n²)
+
+2D DP table: O(n²)
+
+Auxiliary recursion stack: O(n)
+
+Auxiliary sorting stack: O(log n)
+
+Total: O(n² + n + log n) = O(n²)
+
+Approach: Top-down DP (Recursion + Memoization).
+
+class Solution {
+public:
+    int solve(int idx,int prev, vector<vector<int>>& envelopes,vector<vector<int>>&dp)
+    {
+        if(idx == envelopes.size())
+        {
+            return 0;
+        }
+
+        if(dp[idx][prev+1] != -1)
+        {
+            return dp[idx][prev+1];
+        }
+
+        int nottake = solve(idx+1,prev,envelopes,dp);
+
+        int take = 0;
+        if(prev == -1 || envelopes[prev][0] < envelopes[idx][0] && envelopes[prev][1] < envelopes[idx][1]) 
+        {
+            take =  1 + solve(idx+1,idx,envelopes,dp);
+        }
+
+        return dp[idx][prev+1] = max(take,nottake);
+
+    }
+    int maxEnvelopes(vector<vector<int>>& envelopes) {
+        int n = envelopes.size();
+        sort(envelopes.begin(),envelopes.end());
+        vector<vector<int>>dp(n+1,vector<int>(n+1,-1));
+        return solve(0,-1,envelopes,dp);
+    }
+};
+
+
+
+//Tabulation 
+
+Time Complexity: O(n²)
+
+Sorting: O(n log n)
+
+DP table initialization: O(n²)
+
+Nested loops: O(n²)
+
+Each DP transition: O(1)
+
+Total: O(n log n + n² + n²) = O(n²)
+
+Space Complexity: O(n²)
+
+2D DP table of size (n+1) × (n+1): O(n²)
+
+Auxiliary sorting stack: O(log n)
+
+Total: O(n² + log n) = O(n²)
+
+Approach: Bottom-up DP (Tabulation).
+
+class Solution {
+public:
+    
+    int maxEnvelopes(vector<vector<int>>& envelopes) {
+        int n = envelopes.size();
+        sort(envelopes.begin(),envelopes.end());
+        vector<vector<int>>dp(n+1,vector<int>(n+1,0));
+
+        for(int idx = n - 1; idx >= 0; idx--)
+        {
+            for(int prev = idx - 1; prev >= -1; prev--)
+            {
+                int nottake = dp[idx+1][prev+1];
+
+                int take = 0;
+                if(prev == -1 || envelopes[prev][0] < envelopes[idx][0] && envelopes[prev][1] < envelopes[idx][1]) 
+                {
+                    take =  1 + dp[idx+1][idx+1];
+                }
+
+                dp[idx][prev+1] = max(take,nottake);
+            }
+        }
+        return dp[0][0];
+    }
+};
+
+
+//space optimization : give tle
+Time Complexity: O(n²)
+- Sorting: O(n log n)
+- Nested loops: O(n²)
+- next = curr: O(n) per outer iteration, resulting in O(n²).
+Total: O(n log n + n² + n²) = O(n²)
+
+Space Complexity: O(n)
+- next vector: O(n)
+- curr vector: O(n)
+- Auxiliary sorting stack: O(log n)
+Total: O(2n + log n) = O(n)
+
+class Solution {
+public:
+    
+    int maxEnvelopes(vector<vector<int>>& envelopes) {
+        int n = envelopes.size();
+        sort(envelopes.begin(),envelopes.end());
+        
+        vector<int> next(n+1, 0);
+        vector<int> curr(n+1, 0);
+
+
+        for(int idx = n - 1; idx >= 0; idx--)
+        {
+            for(int prev = idx - 1; prev >= -1; prev--)
+            {
+                int nottake = next[prev+1];
+
+                int take = 0;
+                if(prev == -1 || envelopes[prev][0] < envelopes[idx][0] && envelopes[prev][1] < envelopes[idx][1]) 
+                {
+                    take =  1 + next[idx+1];
+                }
+
+                curr[prev+1] = max(take,nottake);
+            }
+
+            next = curr;
+        }
+        return next[0];
+    }
+};
+
+
+//using binary search 
+Time complexity: O(n log n)
+Space complexity: O(n)
+1. Sorting: Sort envelopes by width in ascending order. If widths are equal, sort heights in descending order to prevent nesting envelopes with the same width.
+
+2. LIS: Since widths are already sorted, find the Longest Increasing Subsequence (LIS) of heights.
+
+3. Binary Search:
+- If the current height is greater than temp.back(), append it.
+- Otherwise, use lower_bound() to replace the first height greater than or equal to the current height. This improves the possibility of extending the sequence.
+4. Return: temp.size() represents the maximum number of envelopes that can be nested.
+
+class Solution {
+public:
+    static bool cmp(const vector<int>& a, const vector<int>& b)
+    {
+        if(a[0] == b[0])
+            return a[1] > b[1];
+
+        return a[0] < b[0];
+    }
+
+    int maxEnvelopes(vector<vector<int>>& envelopes) {
+        int n = envelopes.size();
+
+        sort(envelopes.begin(), envelopes.end(), cmp);
+
+        vector<int> temp;
+
+        for(int i = 0; i < n; i++)
+        {
+            int height = envelopes[i][1];
+
+            if(temp.empty() || height > temp.back())
+            {
+                temp.push_back(height);
+            }
+            else
+            {
+                int idx = lower_bound(temp.begin(), temp.end(), height)
+                          - temp.begin();
+
+                temp[idx] = height;
+            }
+        }
+
+        return temp.size();
+    }
+};
