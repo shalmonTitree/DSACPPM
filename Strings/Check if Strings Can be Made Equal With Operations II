@@ -1,0 +1,103 @@
+//Bruteforce
+Time Complexity: O(n²)
+- Outer while loop: O(n)
+- Inner while loop: O(n/2) in the worst case, since j increments by 2.
+- swap() operation: O(1)
+Total: O(n × n/2) = O(n²)
+
+Auxiliary Space Complexity: O(1)
+- Only a few variables (n, idx, j) are used.
+- Swapping is performed in place.
+- No additional data structures are used.
+However, since s1 and s2 are passed by value, their copies require O(n) additional space.
+
+class Solution {
+public:
+    bool checkStrings(string s1, string s2) {
+        int n = s1.size();
+        int idx = 0;
+        while(idx < n)
+        {
+            if(s1[idx] != s2[idx])
+            {
+                int j = idx + 2;
+                while(j < n && s1[j] != s2[idx])
+                {
+                    j+=2;
+                }
+                if(j >= n)
+                {
+                    return false;
+                }
+                swap(s1[j],s1[idx]);
+                
+            }
+            idx++;
+
+        }
+        return true;
+    }
+};
+
+//optimal
+Time Complexity: O(n)
+- Initializing two frequency vectors: O(26 + 26)
+- First loop (counting frequencies): O(n)
+- Second loop (checking and decrementing frequencies): O(n)
+Total: O(52 + n + n) = O(n)
+
+Auxiliary Space Complexity: O(1)
+- odd vector: O(26)
+- eve vector: O(26)
+- Other variables: O(1)
+Total: O(52) = O(1)
+
+class Solution {
+public:
+    bool checkStrings(string s1, string s2) {
+        int n = s1.size();
+        vector<int>odd(26,0);
+        vector<int>eve(26,0);
+
+        for(int i = 0 ; i < n; i++)
+        {
+            if(i % 2 == 0)
+            {
+                eve[s1[i] - 'a']++;
+            }
+            else
+            {
+                odd[s1[i] - 'a']++;
+            }
+        }
+
+        for(int i = 0; i < n; i++)
+        {
+            char ch = s2[i];
+            if(i % 2 == 0)
+            {
+                if(eve[ch - 'a'] > 0)
+                {
+                    eve[ch - 'a']--;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                if(odd[ch - 'a'] > 0)
+                {
+                    odd[ch - 'a']--;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+};
+
