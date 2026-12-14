@@ -1,0 +1,134 @@
+//Brute force — Nested loops
+- Time complexity: O(n²)
+- Space complexity: O(1)
+
+class Solution {
+public:
+    int singleNonDuplicate(vector<int>& nums) {
+        int n = nums.size();
+
+        for(int i = 0; i < n; i++) {
+            int cnt = 0;
+
+            for(int j = 0; j < n; j++) {
+                if(nums[i] == nums[j]) {
+                    cnt++;
+                }
+            }
+
+            if(cnt == 1) {
+                return nums[i];
+            }
+        }
+
+        return -1;
+    }
+};
+
+//Using HashMap
+- Time complexity: O(n) average
+- Space complexity: O(n)
+
+class Solution {
+public:
+    int singleNonDuplicate(vector<int>& nums) {
+        unordered_map<int, int> mp;
+
+        for(auto x : nums) {
+            mp[x]++;
+        }
+
+        for(auto x : mp) {
+            if(x.second == 1) {
+                return x.first;
+            }
+        }
+
+        return -1;
+    }
+};
+
+
+//Linear search — Checking adjacent elements
+- Time complexity: O(n)
+- Space complexity: O(1)
+
+class Solution {
+public:
+    int singleNonDuplicate(vector<int>& nums) {
+        int n = nums.size();
+
+        if(n == 1) return nums[0];
+
+        for(int i = 0; i < n; i++) {
+
+            if(i == 0) {
+                if(nums[i] != nums[i+1])
+                    return nums[i];
+            }
+            else if(i == n-1) {
+                if(nums[i] != nums[i-1])
+                    return nums[i];
+            }
+            else {
+                if(nums[i] != nums[i-1] &&
+                   nums[i] != nums[i+1]) {
+                    return nums[i];
+                }
+            }
+        }
+
+        return -1;
+    }
+};
+
+//Optimal approach — Binary search using even and odd indices
+- Time complexity: O(log n)
+- Space complexity: O(1)
+
+
+Before the unique element:
+Pairs follow the (even, odd) pattern.
+
+After the unique element:
+Pairs follow the (odd, even) pattern.
+
+class Solution {
+public:
+    int singleNonDuplicate(vector<int>& nums) {
+        int n = nums.size();
+
+        if(n == 1) return nums[0];
+
+        if(nums[0] != nums[1])
+            return nums[0];
+
+        if(nums[n-1] != nums[n-2])
+            return nums[n-1];
+
+        int l = 1;
+        int h = n - 2;
+
+        while(l <= h) {
+            int mid = l + (h - l) / 2;
+
+            // Check if mid is the unique element
+            if(nums[mid] != nums[mid-1] &&
+               nums[mid] != nums[mid+1]) {
+                return nums[mid];
+            }
+
+            // We are on the left side
+            if((mid % 2 == 0 && nums[mid] == nums[mid+1]) ||
+               (mid % 2 == 1 && nums[mid] == nums[mid-1])) {
+                l = mid + 1;
+            }
+            // We are on the right side
+            else {
+                h = mid - 1;
+            }
+        }
+
+        return -1;
+    }
+};
