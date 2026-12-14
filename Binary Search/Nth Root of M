@@ -1,0 +1,67 @@
+//Brute force — Linear search
+- Time: O(m × n) upper bound
+- Space: O(1)
+
+class Solution {
+public:
+    int nthRoot(int n, int m) {
+        if(m == 0) return 0;
+
+        for(int i = 1; i <= m; i++) {
+            long long ans = 1;
+
+            for(int j = 0; j < n; j++) {
+                ans *= i;
+
+                if(ans > m)
+                    break;
+            }
+
+            if(ans == m)
+                return i;
+
+            if(ans > m)
+                return -1;
+        }
+
+        return -1;
+    }
+};
+
+
+//Optimal approach — Binary search
+
+class Solution {
+public:
+    int nthRoot(int n, int m) {
+        if(m == 0) return 0;
+
+        int l = 1;
+        int h = m;
+
+        while(l <= h) {
+            int mid = l + (h - l) / 2;
+
+            long long ans = 1;
+
+            for(int i = 0; i < n; i++) {
+                ans *= mid;
+
+                if(ans > m)
+                    break;
+            }
+
+            if(ans == m) {
+                return mid;
+            }
+            else if(ans < m) {
+                l = mid + 1;
+            }
+            else {
+                h = mid - 1;
+            }
+        }
+
+        return -1;
+    }
+};
