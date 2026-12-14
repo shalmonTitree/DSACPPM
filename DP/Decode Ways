@@ -158,3 +158,35 @@ Space Complexity: O(n)
 Reason:
 Uses a DP array of size n+1.
 */
+
+
+//space
+class Solution {
+public:
+    int numDecodings(string s) {
+        int n = s.size();
+
+        int prev2 = 0;
+        int prev = 1;
+
+        for (int i = n - 1; i >= 0; i--) {
+            int curr = 0;
+            if (s[i] != '0') {
+
+                int one = prev;
+                int two = 0;
+
+                if (i + 1 < s.size() && (s[i] == '1' || (s[i] == '2' && s[i + 1] <= '6'))) 
+                {
+                    two = prev2;
+                }
+                curr = one + two;
+            }
+                
+                prev2 = prev;
+                prev = curr;
+            
+        }
+        return prev;
+    }
+};
