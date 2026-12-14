@@ -1,0 +1,102 @@
+//Brute force — Using nested loops
+- Time: O(n × (n + k))
+- Space: O(1)
+
+class Solution {
+public:
+    int findKthPositive(vector<int>& arr, int k) {
+        int num = 1;
+
+        while(true) {
+            bool found = false;
+
+            for(int i = 0; i < arr.size(); i++) {
+                if(arr[i] == num) {
+                    found = true;
+                    break;
+                }
+            }
+
+            if(!found) {
+                k--;
+            }
+
+            if(k == 0) {
+                return num;
+            }
+
+            num++;
+        }
+    }
+};
+
+//Using HashSet
+- Time: O(n + k) average
+- Space: O(n)
+
+class Solution {
+public:
+    int findKthPositive(vector<int>& arr, int k) {
+        unordered_set<int> st(arr.begin(), arr.end());
+
+        int num = 1;
+
+        while(true) {
+            if(!st.count(num)) {
+                k--;
+            }
+
+            if(k == 0) {
+                return num;
+            }
+
+            num++;
+        }
+    }
+};
+
+//Better approach — Linear search with mathematical observation
+- Time: O(n)
+- Space: O(1)
+
+class Solution {
+public:
+    int findKthPositive(vector<int>& arr, int k) {
+
+        for(int i = 0; i < arr.size(); i++) {
+            if(arr[i] <= k) {
+                k++;
+            }
+            else {
+                break;
+            }
+        }
+
+        return k;
+    }
+};
+
+
+//Optimal approach — Binary search
+class Solution {
+public:
+    int findKthPositive(vector<int>& arr, int k) {
+        int l = 0;
+        int h = arr.size() - 1;
+
+        while(l <= h) {
+            int mid = l + (h - l) / 2;
+
+            int missing = arr[mid] - (mid + 1);
+
+            if(missing < k) {
+                l = mid + 1;
+            }
+            else {
+                h = mid - 1;
+            }
+        }
+
+        return l + k;
+    }
+};
