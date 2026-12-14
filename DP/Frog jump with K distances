@@ -1,0 +1,124 @@
+//rec
+- Time complexity: O(kⁿ) — loose upper bound for k ≥ 2.
+- Space complexity: O(n) — recursion stack.
+- Result: TLE for large inputs.
+
+class Solution {
+public:
+    int solve(int i, vector<int>& heights, int k) {
+        if(i == 0) return 0;
+
+        int mini = INT_MAX;
+
+        for(int j = 1; j <= k; j++) {
+            if(i - j >= 0) {
+                int jump = solve(i-j, heights, k)
+                         + abs(heights[i] - heights[i-j]);
+
+                mini = min(mini, jump);
+            }
+        }
+
+        return mini;
+    }
+
+    int frogJump(vector<int>& heights, int k) {
+        int n = heights.size();
+
+        return solve(n-1, heights, k);
+    }
+};
+
+//memo
+Time complexity: O(n × k)
+Space complexity: O(n) + O(n) — DP vector and recursion stack.
+class Solution {
+public:
+    int solve(int i, vector<int>& heights, int k,
+              vector<int>& dp) {
+
+        if(i == 0) return 0;
+
+        if(dp[i] != -1) return dp[i];
+
+        int mini = INT_MAX;
+
+        for(int j = 1; j <= k; j++) {
+            if(i - j >= 0) {
+                int jump = solve(i-j, heights, k, dp)
+                         + abs(heights[i] - heights[i-j]);
+
+                mini = min(mini, jump);
+            }
+        }
+
+        return dp[i] = mini;
+    }
+
+    int frogJump(vector<int>& heights, int k) {
+        int n = heights.size();
+
+        vector<int> dp(n, -1);
+
+        return solve(n-1, heights, k, dp);
+    }
+};
+
+//tabu
+Time complexity: O(n × k)
+Space complexity: O(n)
+
+class Solution {
+public:
+    int frogJump(vector<int>& heights, int k) {
+        int n = heights.size();
+
+        vector<int> dp(n, 0);
+
+        dp[0] = 0;
+
+        for(int i = 1; i < n; i++) {
+            int mini = INT_MAX;
+
+            for(int j = 1; j <= k; j++) {
+                if(i - j >= 0) {
+                    int jump = dp[i-j]
+                             + abs(heights[i] - heights[i-j]);
+
+                    mini = min(mini, jump);
+                }
+            }
+
+            dp[i] = mini;
+        }
+
+        return dp[n-1];
+    }
+};
+
+//space
+class Solution {
+public:
+    int frogJump(vector<int>& heights, int k) {
+        int n = heights.size();
+
+        vector<int> dp(k+1, 0);
+
+        for(int i = 1; i < n; i++) {
+            int mini = INT_MAX;
+
+            for(int j = 1; j <= k; j++) {
+                if(i - j >= 0) {
+                    int jump = dp[(i-j) % (k+1)]
+                             + abs(heights[i] - heights[i-j]);
+
+                    mini = min(mini, jump);
+                }
+            }
+
+            dp[i % (k+1)] = mini;
+        }
+
+        return dp[(n-1) % (k+1)];
+    }
+};
