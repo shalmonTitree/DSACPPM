@@ -1,0 +1,80 @@
+//bruteforce
+class Solution {
+public:
+    int maxConsecutiveAnswers(string answerKey, int k) {
+        int n = answerKey.size();
+        int ans = 0;
+        if(n == 1)
+        {
+            return 1;
+        }
+        for(int i = 0; i < n; i++)
+        {
+           int cntT = 0;
+           int cntF = 0;
+
+           for(int j = i; j < n; j++)
+           {
+                if(answerKey[j] == 'T')
+                {
+                    cntT++;
+                }
+                else
+                {
+                    cntF++;
+                }
+
+                if(min(cntT,cntF) > k)
+                {
+                    break;
+                }
+
+                ans = max(ans, j - i + 1);
+           }
+        }
+        return ans;
+    }
+};
+
+//optimal
+Time complexity: O(n), since both head and tail move forward at most n times.
+Space complexity: O(1).
+
+class Solution {
+public:
+    int maxConsecutiveAnswers(string answerKey, int k) {
+        int n = answerKey.size();
+        int ans = 0;
+        int head = -1;
+        int tail = 0;
+        int cntT = 0;
+        int cntF = 0;
+        while (tail < n) {
+            while (head + 1 < n &&
+                   min(cntT + (answerKey[head + 1] == 'T'),
+                       cntF + (answerKey[head + 1] == 'F')) <= k) {
+                head++;
+                if (answerKey[head] == 'T') {
+                    cntT++;
+                } else {
+                    cntF++;
+                }
+            }
+
+            ans = max(ans, head - tail + 1);
+
+            if (tail <= head) {
+                if (answerKey[tail] == 'T') {
+                    cntT--;
+                } else {
+                    cntF--;
+                }
+                tail++;
+            } else {
+                tail++;
+                head = tail - 1;
+            }
+        }
+        return ans;
+    }
+};
