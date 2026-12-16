@@ -1,0 +1,66 @@
+//Bruteforce
+class Solution {
+public:
+    vector<long long> distance(vector<int>& nums) {
+        vector<long long>ans;
+        int n = nums.size();
+
+        for(int i = 0; i < n; i++)
+        {
+            long long sum = 0;
+            for(int j = 0; j < n; j++)
+            {
+                if(nums[i] == nums[j] && i != j)
+                {
+                    sum += 1LL * abs(j-i);
+                }
+            }
+            ans.push_back(sum);
+        }
+        return ans;
+    }
+};
+//optimal : Hashing + prefixsum
+Time Complexity: O(N) on average, because each index is processed a constant number of times across all groups in the unordered_map.
+Space Complexity: O(N), because the unordered_map, answer vector, and temporary vectors require linear space.
+
+class Solution {
+public:
+    vector<long long> distance(vector<int>& nums) {
+
+        int n = nums.size();
+        vector<long long> ans(n, 0);
+
+        unordered_map<int, vector<long long>> mp;
+
+        for (int i = 0; i < n; i++) {
+            mp[nums[i]].push_back(i);
+        }
+
+        for (auto it : mp) {
+            vector<long long> temp = it.second;
+
+            if (temp.size() > 1) {
+                long long sum = accumulate(temp.begin(), temp.end(), 0LL);
+                long long leftSum = 0;
+                long long rightSum = 0;
+                for (int i = 0; i < temp.size(); i++) {
+                    rightSum = sum - leftSum - temp[i];
+
+                    long long leftDistance = temp[i] * i - leftSum;
+
+                    long long rightDistance = rightSum - temp[i] * (temp.size() - i - 1);
+
+                    ans[temp[i]] = leftDistance + rightDistance;
+
+                    leftSum += temp[i];
+                }
+            } else {
+                for (int i = 0; i < temp.size(); i++) {
+                    ans[temp[i]] = 0;
+                }
+            }
+        }
+        return ans;
+    }
+};
