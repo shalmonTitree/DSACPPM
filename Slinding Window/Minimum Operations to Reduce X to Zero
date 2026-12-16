@@ -1,0 +1,121 @@
+//Brute Force — Recursion
+Time Complexity: O(2ⁿ) — Two choices at each recursive step.
+Space Complexity: O(n) — Recursion stack.
+
+
+class Solution {
+public:
+    int solve(vector<int>& nums, int l, int r, int x) {
+        if (x == 0)
+            return 0;
+
+        if (x < 0 || l > r)
+            return 1e9;
+
+        int left = 1 + solve(nums, l + 1, r, x - nums[l]);
+
+        int right = 1 + solve(nums, l, r - 1, x - nums[r]);
+
+        return min(left, right);
+    }
+
+    int minOperations(vector<int>& nums, int x) {
+        int n = nums.size();
+
+        int ans = solve(nums, 0, n - 1, x);
+
+        return ans >= 1e9 ? -1 : ans;
+    }
+};
+
+//better
+Time Complexity: O(n²)
+
+Space Complexity: O(1)
+
+Improved Brute Force — Prefix and Suffix
+class Solution {
+public:
+    int minOperations(vector<int>& nums, int x) {
+        int n = nums.size();
+        int ans = INT_MAX;
+        int leftSum = 0;
+
+        for (int i = 0; i <= n; i++) {
+            int rightSum = 0;
+
+            for (int j = 0; j <= n - i; j++) {
+                if (leftSum + rightSum == x)
+                    ans = min(ans, i + j);
+
+                if (leftSum + rightSum > x)
+                    break;
+
+                if (j < n - i)
+                    rightSum += nums[n - j - 1];
+            }
+
+            if (i < n)
+                leftSum += nums[i];
+
+            if (leftSum > x)
+                break;
+        }
+
+        return ans == INT_MAX ? -1 : ans;
+    }
+};
+
+//Optimal Approach — Sliding Window
+Time Complexity: O(n) — Both head and tail traverse the array at most once.
+
+Space Complexity: O(1) — No extra data structure.
+
+class Solution {
+public:
+    int minOperations(vector<int>& nums, int x) {
+        int n = nums.size();
+        int totalSum = accumulate(nums.begin(),nums.end(),0);
+        int target = totalSum - x;
+        
+        if(target < 0)
+        {
+            return -1;
+        }
+
+        if(target == 0)
+        {
+            return n;
+        }
+        int left = 0;
+        int sum = 0;
+        int right = 0;
+        int longest = -1;
+        while(right < n)
+        {
+            sum += nums[right];
+            
+            while(left <= right && sum > target)
+            {
+                sum -= nums[left++];
+               
+            }
+
+            if(sum == target)
+            {
+                longest = max(longest, right - left + 1);
+            }
+
+            right++;
+        }
+
+        if(longest == -1)
+        {
+            return -1;
+        }
+        else
+        {
+            return n - longest;
+        }
+    }
+};
