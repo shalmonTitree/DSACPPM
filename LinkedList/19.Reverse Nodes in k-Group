@@ -1,64 +1,172 @@
-Approach 1: Recursive
-Complexity
-Time: O(n)
-Space: O(n/k)
+//Brute force
+Algorithm
+1. Traverse the linked list and store all node pointers in a vector.
+2. Reverse every complete group of k elements in the vector.
+3. Leave the remaining elements unchanged if their count is less than k.
+4. Reconnect all nodes according to the modified vector.
+5. Return the first node.
 
-Steps
-Check if there are at least k nodes.
-Reverse the first k nodes.
-Recursively solve the remaining list.
-Connect the reversed part to the recursive result.
+Operation	Complexity
+Storing node pointers	O(n)
+Reversing groups	O(n)
+Reconnecting nodes	O(n)
+- Time Complexity: O(n) + O(n) + O(n) = O(n)
+- Space Complexity: O(n) — vector storing node pointers.
+Drawback: Requires additional memory to store all the nodes.
 
+
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode() : val(0), next(nullptr) {}
+ *     ListNode(int x) : val(x), next(nullptr) {}
+ *     ListNode(int x, ListNode *next) : val(x), next(next) {}
+ * };
+ */
 class Solution {
 public:
     ListNode* reverseKGroup(ListNode* head, int k) {
+        if(head == NULL || k == 1)
+        {
+            return head;
+        }
 
+        vector<ListNode*>v;
         ListNode* temp = head;
 
-        // Check if at least k nodes exist
-        for (int i = 0; i < k; i++) {
-            if (temp == NULL)
-                return head;
+        while(temp != NULL)
+        {
+            v.push_back(temp);
             temp = temp->next;
         }
 
-        ListNode* prev = NULL;
-        ListNode* curr = head;
-        ListNode* next = NULL;
+        int len = v.size();
 
-        int count = 0;
-
-        while (curr && count < k) {
-            next = curr->next;
-            curr->next = prev;
-            prev = curr;
-            curr = next;
-            count++;
+        for(int i = 0; i + k <= len; i+=k)
+        {
+            reverse(v.begin() + i, v.begin() + i + k);
         }
 
-        head->next = reverseKGroup(curr, k);
+        for(int i = 0; i < len - 1; i++)
+        {
+            v[i]->next = v[i+1];
+        }
 
-        return prev;
+        v[len-1]->next = NULL;
+
+        return v[0];
     }
 };
 
-Approach 2: Iterative (Optimal)
-Complexity
-Time: O(n)
-Space: O(1)
+
+//better
+Algorithm
+1. Check whether at least k nodes are available.
+2. If fewer than k nodes exist, return the current head unchanged.
+3. Reverse the first k nodes using three pointers: prev, curr, and nextNode.
+4. Recursively reverse the remaining linked list.
+5. Connect the original head to the result of the recursive call.
+6. Return prev, which is the new head of the reversed group.
+
+
+Complexity analysis
+- Time Complexity: O(n) — each node is visited at most twice, once for checking group size and once for reversal.
+- Space Complexity: O(n/k) — recursive call stack, with one recursive call per complete group and a terminating call.
+Drawback: Additional recursion stack space is required. Without the k == 1 early return, the worst-case stack space would be O(n).
+
+
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode() : val(0), next(nullptr) {}
+ *     ListNode(int x) : val(x), next(nullptr) {}
+ *     ListNode(int x, ListNode *next) : val(x), next(next) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* reverseKGroup(ListNode* head, int k) {
+        if(head == NULL || k == 1)
+        {
+            return head;
+        }
+
+
+        ListNode* temp = head;
+        int count = 0;
+
+        //step 1 : check even k nodes exits or not 
+        while(temp != NULL && count < k)
+        {
+            temp = temp->next;
+            count++;
+        }
+
+        if(count < k)
+        {
+            return head;
+        }
+
+        ListNode* prevNode = NULL;
+        ListNode* currNode = head;
+        ListNode* nextNode = NULL;
+
+        count = 0;
+
+        //step 2 : reverse first k nodes
+        while(currNode != NULL && count < k)
+        {
+            nextNode = currNode->next;
+            currNode->next = prevNode;
+            prevNode = currNode;
+            currNode = nextNode;
+            count++;
+        }
+
+        
+
+        //step 3 : reverse rest of the list using recursion
+        head->next = reverseKGroup(currNode,k);
+
+        return prevNode;
+    }
+};
+
+
+//optimal
+We can eliminate recursion by maintaining pointers to the previous group, current group and next group.
+
+For every complete group of k nodes:
+- Identify the first and last nodes.
+- Reverse the connections within the group.
+- Connect the reversed group to the previous and next groups.
+We use a dummy node to handle changes to the head of the linked list easily.
+
+- Time Complexity: O(n)
+- Space Complexity: O(1)
+
+
+Algorithm
+1. Create a dummy node pointing to head.
+2. Initialize groupPrev to the dummy node.
+3. Find the kth node from groupPrev.
+4. If the kth node does not exist, stop.
+5. Store the next group's starting node in groupNext.
+6. Reverse the current group using the standard linked list reversal technique.
+7. Connect the previous group to the reversed group's new head.
+8. Update groupPrev to the last node of the reversed group.
+9. Repeat until no complete group remains.
+
 
 class Solution {
 public:
-
-    ListNode* getKth(ListNode* curr, int k) {
-        while (curr && k > 0) {
-            curr = curr->next;
-            k--;
-        }
-        return curr;
-    }
-
     ListNode* reverseKGroup(ListNode* head, int k) {
+        if (head == NULL || k == 1)
+            return head;
 
         ListNode dummy(0);
         dummy.next = head;
@@ -67,84 +175,39 @@ public:
 
         while (true) {
 
-            ListNode* kth = getKth(groupPrev, k);
+            // Find the kth node
+            ListNode* kth = groupPrev;
 
-            if (!kth)
+            for (int i = 0; i < k && kth != NULL; i++) {
+                kth = kth->next;
+            }
+
+            // Less than k nodes available
+            if (kth == NULL)
                 break;
 
             ListNode* groupNext = kth->next;
 
+            // Reverse current group
             ListNode* prev = groupNext;
             ListNode* curr = groupPrev->next;
 
             while (curr != groupNext) {
-
                 ListNode* temp = curr->next;
-
                 curr->next = prev;
-
                 prev = curr;
-
                 curr = temp;
             }
 
+            // Connect reversed group
             ListNode* temp = groupPrev->next;
 
             groupPrev->next = kth;
 
+            // Move to the next group
             groupPrev = temp;
         }
 
         return dummy.next;
     }
 };
-
-Approach 3: Using Stack
-Complexity
-Time: O(n)
-Space: O(k)
-
-Idea
-Push k nodes into a stack.
-Pop them to reverse.
-If fewer than k nodes remain, attach them unchanged.
-class Solution {
-public:
-    ListNode* reverseKGroup(ListNode* head, int k) {
-
-        stack<ListNode*> st;
-
-        ListNode dummy(0);
-        ListNode* tail = &dummy;
-
-        while (head) {
-
-            int count = 0;
-            ListNode* temp = head;
-
-            while (temp && count < k) {
-                st.push(temp);
-                temp = temp->next;
-                count++;
-            }
-
-            if (count < k) {
-                tail->next = head;
-                break;
-            }
-
-            while (!st.empty()) {
-                tail->next = st.top();
-                st.pop();
-                tail = tail->next;
-            }
-
-            head = temp;
-        }
-
-        tail->next = nullptr;
-
-        return dummy.next;
-    }
-};
-
