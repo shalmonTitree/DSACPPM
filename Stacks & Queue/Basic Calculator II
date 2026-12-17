@@ -1,0 +1,106 @@
+//bruteforce
+Time Complexity: O(n)
+Space Complexity: O(n)
+
+class Solution {
+public:
+    int calculate(string s) {
+        stack<long long>st;
+        long long num = 0;
+        char sign = '+';
+
+        for(int i = 0; i < s.size(); i++)
+        {
+            if(isdigit(s[i]))
+            {
+                int d = s[i] - '0';
+                num = num * 10 + d;
+            }
+
+            if(!isdigit(s[i]) && s[i] != ' ' || i == s.size() - 1)
+            {
+                if(sign == '+')
+                {
+                    st.push(num);
+                }
+                else if(sign == '-')
+                {
+                    st.push(-num);
+                }
+                else if(sign == '*')
+                {
+                    long long top = st.top();
+                    st.pop();
+                    st.push(top*num);
+                }
+                else if(sign == '/')
+                {
+                    long long top = st.top();
+                    st.pop();
+                    st.push(top/num);
+                }
+
+                sign = s[i];
+                num = 0;
+            }
+        }
+
+        long long ans = 0;
+        while(!st.empty())
+        {
+            ans += st.top();
+            st.pop();
+        }
+
+        return ans;
+    }
+};
+
+//optimal without stack
+num	Current number being formed
+last	Most recent signed term (equivalent to stack top)
+ans	Sum of previously completed terms
+Time Complexity: O(n) — single traversal.
+Space Complexity: O(1) — only constant variables are used.
+class Solution {
+public:
+    int calculate(string s) {
+        long long ans = 0;
+        long long last = 0;
+        long long num = 0;
+
+        char sign = '+';
+
+        for(int i = 0; i < s.size(); i++)
+        {
+            if(isdigit(s[i]))
+            {
+                num = num * 10 + (s[i] - '0');
+            }
+
+            if(!isdigit(s[i]) && s[i] != ' ' || i == s.size() - 1)
+            {
+                if (sign == '+') {
+                    ans += last;
+                    last = num;
+                }
+                else if (sign == '-') {
+                    ans += last;
+                    last = -num;
+                }
+                else if (sign == '*') {
+                    last = last * num;
+                }
+                else if (sign == '/') {
+                    last = last / num;
+                }
+
+                sign = s[i];
+                num = 0;
+            }
+
+        }
+        return ans + last;
+    }
+};
+
